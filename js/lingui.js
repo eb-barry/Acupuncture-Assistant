@@ -1,5 +1,5 @@
 /**
- * lingui.js — 靈龜八法
+ * lingui.js — 靈龜八法與子午流注
  *
  * 兩種模式（Tab 切換）：
  *   A. 依時取穴：顯示當前/自訂時辰的開穴結果
@@ -12,6 +12,7 @@ const Lingui = (() => {
   let _timer       = null;
   let _clockTimer  = null;
   let _lastRem     = null;
+  let _lastZhi     = null;
   let _currentText = {};
   let _gender      = null;
   let _customDate  = null;
@@ -58,6 +59,7 @@ const Lingui = (() => {
   /* ── Init ── */
   function init() {
     _lastRem = null;
+    _lastZhi = null;
     _currentText = {};
     _gender = null;
     renderShell();
@@ -68,7 +70,10 @@ const Lingui = (() => {
     _timer = setInterval(() => {
       if (_activeMode !== 'A' || _customDate) return;
       const calc = GanZhi.calculate(new Date());
-      if (calc.remainder !== _lastRem) { _gender = null; renderModeA(); }
+      if (calc.remainder !== _lastRem || calc.hourZhi !== _lastZhi) {
+        if (calc.remainder !== _lastRem) _gender = null;
+        renderModeA();
+      }
     }, 30000);
   }
 
@@ -112,6 +117,7 @@ const Lingui = (() => {
     catch (e) { _renderError(e.message); return; }
 
     _lastRem = calc.remainder;
+    _lastZhi = calc.hourZhi;
     const isYang     = calc.isYang;
     const mod        = isYang ? 9 : 6;
     const isGenderDep = !!calc.genderDependent;
@@ -121,7 +127,7 @@ const Lingui = (() => {
       paired = calc[_gender].paired;
       vessel = calc[_gender].vessel;
     }
-    const openLabel = isCustom ? `自訂時間：${_fmtCustom(targetDate)}` : '本時辰開穴';
+    const openLabel = '靈龜八法開穴';
 
     document.getElementById('lingui-mode-content').innerHTML = `
       <div class="page-content">
@@ -199,10 +205,7 @@ const Lingui = (() => {
         <!-- 標題 + 男/女切換 -->
         <div style="display:flex;align-items:center;justify-content:space-between;
                     margin-bottom:var(--sp-sm);">
-          <p class="section-title" style="margin-bottom:0;
-             ${isCustom?'font-size:var(--fs-sm);color:var(--clr-gold);':''}">
-            ${openLabel}
-          </p>
+          <p class="section-title" style="margin-bottom:0;">${openLabel}</p>
           ${isGenderDep ? `
           <div class="gender-toggle">
             <button class="gender-btn ${(!_gender||_gender==='male')?'active':''}"
@@ -215,13 +218,15 @@ const Lingui = (() => {
         <!-- 主穴 / 配穴並排 -->
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-sm);"
              id="lingui-btns">
-          <button class="btn-point btn-point--main" data-point="${main}" data-label="主穴">
+          <button class="btn-point btn-point--main js-open-point" data-point="${main}" data-label="主穴" data-key="lingui:主:${main}">
             <span class="point-label">主穴</span>${main}
           </button>
-          <button class="btn-point btn-point--paired" data-point="${paired}" data-label="配穴">
+          <button class="btn-point btn-point--paired js-open-point" data-point="${paired}" data-label="配穴" data-key="lingui:配:${paired}">
             <span class="point-label">配穴</span>${paired}
           </button>
         </div>
+
+        ${_renderZiwu(targetDate)}
 
         <div class="divider" id="lingui-divider" style="display:none;"></div>
       </div>
@@ -256,7 +261,7 @@ const Lingui = (() => {
       renderModeA();
     });
 
-    document.querySelectorAll('#lingui-btns .btn-point').forEach(btn =>
+    document.querySelectorAll('#lingui-mode-content .js-open-point').forEach(btn =>
       btn.addEventListener('click', () => _onPointClick(btn))
     );
 
@@ -271,9 +276,9 @@ const Lingui = (() => {
 
     if (!isCustom) _startClock(); else clearInterval(_clockTimer);
 
-    if (_currentText.name) {
+    if (_currentText.key) {
       const match = document.querySelector(
-        `#lingui-btns .btn-point[data-point="${_currentText.name}"]`
+        `#lingui-mode-content .js-open-point[data-key="${_currentText.key}"]`
       );
       if (match) _onPointClick(match);
     }
@@ -550,13 +555,84 @@ const Lingui = (() => {
     }
   }
 
+  /* ── 子午流注：納甲、納子 ── */
+  function _najiaNote(r) {
+    const who = `${r.fromYesterday ? '承接' : ''}${r.ownerStem}日${r.dutyShort}`;
+    if (r.sequence === '納') return `${who} · ${r.sequenceLabel}`;
+    if (r.relayShort === r.dutyShort) return `${who} · ${r.sequenceLabel}`;
+    return `${who} · ${r.sequenceLabel} · ${r.relayShort}`;
+  }
+
+  function _naziMarks(card) {
+    const yi = card.yi ? '<span class="nazi-mark nazi-mark--yi">異</span>' : '';
+    const role = (card.role === '母' || card.role === '子')
+      ? `<span class="nazi-mark nazi-mark--role">${card.role}</span>` : '';
+    return yi + role;
+  }
+
+  function _openBtn(name, label, key, variant, marks) {
+    const nazi = variant === 'nazi' ? ' btn-point--nazi' : '';
+    const tone = variant === 'paired' ? 'btn-point--paired' : (variant === 'nazi' ? '' : 'btn-point--main');
+    return `<button type="button" class="btn-point ${tone}${nazi} js-open-point" data-point="${name}" data-label="${label}" data-key="${key}">
+      ${marks || ''}<span class="point-label">${label}</span>${name}
+    </button>`;
+  }
+
+  function _najiaButtons(r, keyPrefix) {
+    const buttons = [
+      _openBtn(r.primary, r.primaryLabel, `${keyPrefix}:${r.primaryLabel}:${r.primary}`, 'main'),
+    ];
+    if (r.yuan) {
+      buttons.push(_openBtn(r.yuan, '原穴', `${keyPrefix}:原穴:${r.yuan}`, 'paired'));
+    }
+    const cols = buttons.length === 1 ? '1fr' : '1fr 1fr';
+    return `<div class="ziwu-points" style="grid-template-columns:${cols};">${buttons.join('')}</div>`;
+  }
+
+  function _renderZiwu(date) {
+    let najia;
+    let nazi;
+    try {
+      najia = ZiWu.najia(date);
+      nazi = ZiWu.nazi(date);
+    } catch (e) {
+      return `<p class="ziwu-note">子午流注計算錯誤</p>`;
+    }
+
+    let najiaBody;
+    if (najia.isOpen) {
+      najiaBody = `<p class="ziwu-note">${_najiaNote(najia)}</p>${_najiaButtons(najia, 'najia')}`;
+    } else if (najia.he) {
+      najiaBody = `<p class="ziwu-note ziwu-note--closed">閉穴</p>
+        <p class="ziwu-note">合日互用 · ${_najiaNote(najia.he)}</p>
+        ${_najiaButtons(najia.he, 'najia-he')}`;
+    } else {
+      najiaBody = `<p class="ziwu-note ziwu-note--closed">閉穴</p>
+        <p class="ziwu-note">合日${najia.heStem}日此時亦閉</p>`;
+    }
+
+    const naziCards = nazi.cards.map(card =>
+      _openBtn(card.name, card.label, `nazi:${card.role}:${card.name}`, 'nazi', _naziMarks(card))
+    ).join('');
+
+    return `
+      <div class="divider"></div>
+      <p class="section-title">子午流注開穴-納甲法</p>
+      ${najiaBody}
+      <div class="divider"></div>
+      <p class="section-title">子午流注開穴-納子法</p>
+      <p class="ziwu-note">${nazi.zhi}時 · ${nazi.channel}</p>
+      <div class="ziwu-points ziwu-points--three">${naziCards}</div>
+    `;
+  }
+
   /* ── 依時取穴：穴位點擊 ── */
   async function _onPointClick(btn) {
-    document.querySelectorAll('#lingui-btns .btn-point')
+    document.querySelectorAll('#lingui-mode-content .js-open-point')
       .forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     const name = btn.dataset.point, label = btn.dataset.label;
-    _currentText = { name, label };
+    _currentText = { name, label, key: btn.dataset.key };
     document.getElementById('lingui-divider').style.display = '';
     const panel = document.getElementById('lingui-panel');
     // 載入完整穴位資料以顯示國際代碼與經穴屬性細節
