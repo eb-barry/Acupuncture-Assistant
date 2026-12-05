@@ -7,8 +7,8 @@
  *   Other assets → Network with cache fallback
  */
 
-const SHELL_CACHE   = 'acupuncture-shell-v114';
-const SHELL_REV     = 'v114'; // keep identical to index.html acupuncture-shell and shell-rev.txt
+const SHELL_CACHE   = 'acupuncture-shell-v115';
+const SHELL_REV     = 'v115'; // keep identical to index.html acupuncture-shell and shell-rev.txt
 const ASSET_CACHE   = 'acupuncture-assets-v5';
 const CONTENT_CACHE = 'acupuncture-content-v2';
 const AUDIO_CACHE   = 'acupuncture-audio-v1';
@@ -22,6 +22,7 @@ const SHELL_FILES = [
   './js/consent.js',
   './js/cache.js',
   './js/ganzhi.js',
+  './js/ziwu.js',
   './js/ui.js',
   './js/lingui.js',
   './js/meridian.js',

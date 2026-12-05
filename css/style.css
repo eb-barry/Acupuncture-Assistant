@@ -169,6 +169,11 @@ html.feature-top {
   color: #ffffff;
   flex: 1; text-align: center;
 }
+/* 九字抬頭在手機寬度維持單行 */
+#page-lingui .page-title {
+  font-size: min(var(--fs-lg), 18px);
+  white-space: nowrap;
+}
 
 /* ── Scroll Area ── */
 .scroll-area {
@@ -580,6 +585,69 @@ html.feature-top {
   box-shadow: var(--shadow-md);
 }
 .btn-point--paired.active .point-label { color: rgba(255,255,255,0.8); }
+
+/* ── 子午流注 ── */
+.ziwu-note {
+  font-size: var(--fs-sm);
+  color: var(--clr-text);
+  text-align: center;
+  margin: 0 0 var(--sp-sm);
+  line-height: 1.6;
+}
+.ziwu-note--closed {
+  color: var(--clr-danger);
+  font-weight: 700;
+}
+.ziwu-points {
+  display: grid;
+  gap: var(--sp-sm);
+}
+.ziwu-points--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* 納子法穴位卡：左上「異」、右上「母／子」 */
+.btn-point--nazi {
+  position: relative;
+  background: #fff;
+  border-color: #e7c9c6;
+  color: var(--clr-ink);
+  font-size: var(--fs-md);
+  padding: 1.85em 4px 12px;
+}
+.btn-point--nazi .point-label {
+  color: var(--clr-muted);
+  padding: 0 1.4em;
+}
+.btn-point--nazi:hover,
+.btn-point--nazi.active,
+.btn-point--nazi:active {
+  background: #fdecea;
+  border-color: #d32f2f;
+  color: var(--clr-ink);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+.btn-point--nazi.active .point-label,
+.btn-point--nazi:active .point-label { color: var(--clr-muted); }
+.nazi-mark {
+  position: absolute;
+  top: 6px;
+  min-width: 1.6em;
+  height: 1.6em;
+  padding: 0 0.15em;
+  border-radius: 4px;
+  background: #d32f2f;
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1.6em;
+  text-align: center;
+  pointer-events: none;
+}
+.nazi-mark--yi { left: 6px; }
+.nazi-mark--role { right: 6px; }
 
 
 

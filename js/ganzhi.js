@@ -133,7 +133,7 @@ const GanZhi = (() => {
   function getCurrentZhiIndex() { return hourToZhiIndex(new Date().getHours()); }
 
   return {
-    calculate, getDayGanZhi, getZhiName, getCurrentZhiIndex,
+    calculate, getDayGanZhi, getHourGan, getZhiName, getCurrentZhiIndex,
     TIAN_GAN, DI_ZHI, BAFA_TABLE,
     DAY_GAN_VALUE, DAY_ZHI_VALUE, HOUR_GAN_VALUE, HOUR_ZHI_VALUE
   };
