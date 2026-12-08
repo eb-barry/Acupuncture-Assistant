@@ -211,7 +211,7 @@ const Lingui = (() => {
         <!-- 標題 + 男/女切換 -->
         <div style="display:flex;align-items:center;justify-content:space-between;
                     margin-bottom:var(--sp-sm);">
-          <p class="section-title" style="margin-bottom:0;">${openLabel}</p>
+          <p class="section-title lingui-open-title" style="margin-bottom:0;">${openLabel}</p>
           ${isGenderDep ? `
           <div class="gender-toggle">
             <button class="gender-btn ${(!_gender||_gender==='male')?'active':''}"
@@ -589,16 +589,13 @@ const Lingui = (() => {
   }
 
   function _naziMarks(card) {
-    const yi = card.yi ? '<span class="nazi-mark nazi-mark--yi">異</span>' : '';
-    const role = (card.role === '母' || card.role === '子')
-      ? `<span class="nazi-mark nazi-mark--role">${card.role}</span>` : '';
-    return yi + role;
+    return card.yi ? '<span class="nazi-mark nazi-mark--yi">異</span>' : '';
   }
 
   function _openBtn(name, label, key, variant, marks, side) {
-    const nazi = variant === 'nazi' ? ' btn-point--nazi' : '';
-    const tone = variant === 'paired' ? 'btn-point--paired' : (variant === 'nazi' ? '' : 'btn-point--main');
-    return `<button type="button" class="btn-point ${tone}${nazi} btn-point--tagged js-open-point" data-point="${name}" data-label="${label}" data-key="${key}">
+    const tone = variant === 'paired' ? 'btn-point--paired' : 'btn-point--main';
+    const yi = marks ? ' btn-point--yi' : '';
+    return `<button type="button" class="btn-point ${tone}${yi} btn-point--tagged js-open-point" data-point="${name}" data-label="${label}" data-key="${key}">
       ${marks || ''}${_pointHead(label, side || '')}<span class="point-name">${name}</span>
     </button>`;
   }
@@ -647,19 +644,20 @@ const Lingui = (() => {
 
     const naziCards = nazi.cards.map(card =>
       _openBtn(
-        card.name, card.label, `nazi:${card.role}:${card.name}`, 'nazi',
+        card.name, card.label, `nazi:${card.role}:${card.name}`,
+        card.role === '本' ? 'main' : 'paired',
         _naziMarks(card), _channelSide(card.meridian, card.shu)
       )
     ).join('');
 
     return `
       <div class="divider"></div>
-      <p class="section-title">子午流注開穴-納甲法</p>
+      <p class="section-title lingui-open-title">子午流注開穴-納甲法</p>
       ${najiaBody}
       <div class="divider"></div>
-      <p class="section-title">子午流注開穴-納子法</p>
+      <p class="section-title lingui-open-title">子午流注開穴-納子法</p>
       <p class="ziwu-note">${nazi.zhi}時 · ${nazi.channel}</p>
-      <div class="ziwu-points ziwu-points--three">${naziCards}</div>
+      <div class="ziwu-points ziwu-points--nazi">${naziCards}</div>
     `;
   }
 

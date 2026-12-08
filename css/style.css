@@ -276,6 +276,7 @@ html.feature-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 4px;
   margin-bottom: 4px;
   min-width: 0;
@@ -298,7 +299,7 @@ html.feature-top {
   align-items: center;
   justify-content: flex-end;
   gap: 3px;
-  min-width: 0;
+  flex-shrink: 0;
   font-family: var(--font-sans);
   font-size: var(--fs-xs);
   font-weight: 600;
@@ -312,20 +313,17 @@ html.feature-top {
   background: rgba(26, 95, 142, 0.12);
   color: #1a5f8e;
   white-space: nowrap;
+  font-size: calc(var(--fs-xs) * 1.75);
 }
 .btn-point--paired .point-vessel,
 .btn-point--paired .point-shu {
   background: rgba(31, 102, 64, 0.12);
   color: #1f6640;
 }
-.btn-point--nazi .point-vessel,
-.btn-point--nazi .point-shu {
-  background: rgba(211, 47, 47, 0.1);
-  color: #b71c1c;
-}
 .point-meridian {
   white-space: nowrap;
   color: inherit;
+  font-size: calc(var(--fs-xs) * 1.75);
 }
 .point-day {
   display: inline-block;
@@ -479,6 +477,11 @@ html.feature-top {
 .section-title::before {
   content: ''; width: 3px; height: 1em;
   background: var(--clr-gold); border-radius: 2px; flex-shrink: 0;
+}
+/* 依時取穴：三個開穴區段標題。其他頁的 .section-title 維持原字級。 */
+#page-lingui .lingui-open-title {
+  font-size: var(--fs-lg);
+  font-weight: 700;
 }
 
 /* ── Divider ── */
@@ -685,33 +688,19 @@ html.feature-top {
   display: grid;
   gap: var(--sp-sm);
 }
-.ziwu-points--three {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+/* 納子法：本穴獨佔一列（比照主穴），母穴、子穴並排（比照配穴） */
+.ziwu-points--nazi {
+  grid-template-columns: 1fr 1fr;
+}
+.ziwu-points--nazi > :first-child {
+  grid-column: 1 / -1;
 }
 
-/* 納子法穴位卡：左上「異」、右上「母／子」 */
-.btn-point--nazi {
+/* 異經穴保留左上紅底白字「異」；母／子角標已取消 */
+.btn-point--yi {
   position: relative;
-  background: #fff;
-  border-color: #e7c9c6;
-  color: var(--clr-ink);
-  font-size: var(--fs-xl);
-  padding: 28px 4px 10px;
+  padding-top: 28px;
 }
-.btn-point--nazi .point-label {
-  color: var(--clr-muted);
-}
-.btn-point--nazi:hover,
-.btn-point--nazi.active,
-.btn-point--nazi:active {
-  background: #fdecea;
-  border-color: #d32f2f;
-  color: var(--clr-ink);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-}
-.btn-point--nazi.active .point-label,
-.btn-point--nazi:active .point-label { color: var(--clr-muted); }
 .nazi-mark {
   position: absolute;
   top: 6px;
@@ -729,7 +718,6 @@ html.feature-top {
   pointer-events: none;
 }
 .nazi-mark--yi { left: 6px; }
-.nazi-mark--role { right: 6px; }
 
 
 
