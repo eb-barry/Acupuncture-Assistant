@@ -70,6 +70,10 @@ const ZiWu = (() => {
     癸: { 井:'湧泉', 滎:'然谷', 輸:'太溪', 原:'太溪', 經:'復溜', 合:'陰谷' },
   };
 
+  /* 三焦、心包不值日，只在納穴與五輸對照時使用。 */
+  const SJ_POINTS = { 井:'關衝', 滎:'液門', 輸:'中渚', 原:'陽池', 經:'支溝', 合:'天井' };
+  const PC_POINTS = { 井:'中衝', 滎:'勞宮', 輸:'大陵', 原:'大陵', 經:'間使', 合:'曲澤' };
+
   /* 表一納穴 */
   const NA_POINT = {
     甲:'液門', 乙:'勞宮', 丙:'中渚', 丁:'大陵', 戊:'支溝',
@@ -102,8 +106,8 @@ const ZiWu = (() => {
       channel, element,
       cards: [
         { name: ben, role: '本', label: '本穴', yi: false, via: '' },
-        { name: mother, role: '母', label: motherYi ? `母穴 · ${motherVia}` : '母穴', yi: motherYi, via: motherVia },
-        { name: son, role: '子', label: sonYi ? `子穴 · ${sonVia}` : '子穴', yi: sonYi, via: sonVia },
+        { name: mother, role: '母', label: '母穴', yi: motherYi, via: motherVia },
+        { name: son, role: '子', label: '子穴', yi: sonYi, via: sonVia },
       ],
     };
   }
@@ -143,6 +147,21 @@ const ZiWu = (() => {
     return STEM[stem].yin ? YIN_POINTS[stem] : YANG_POINTS[stem];
   }
 
+  /* 穴名 → 經脈簡稱與五輸位。陰經輸穴同時登錄為原，這裡取井滎輸經合。 */
+  function pointMeta(name) {
+    const hits = [];
+    const scan = (table, meridian) => {
+      Object.entries(table).forEach(([pos, point]) => {
+        if (point === name) hits.push({ meridian, pos });
+      });
+    };
+    Object.keys(YANG_POINTS).forEach(stem => scan(YANG_POINTS[stem], STEM[stem].short));
+    Object.keys(YIN_POINTS).forEach(stem => scan(YIN_POINTS[stem], STEM[stem].short));
+    scan(SJ_POINTS, '三焦經');
+    scan(PC_POINTS, '心包經');
+    return hits.find(hit => hit.pos !== '原') || hits[0] || { meridian: '', pos: '' };
+  }
+
   function describe(ownerStem, slot, fromYesterday) {
     const owner = STEM[ownerStem];
     const base = {
@@ -164,7 +183,11 @@ const ZiWu = (() => {
         relayShort: owner.yin ? '心包經' : '三焦經',
         primary: NA_POINT[ownerStem],
         primaryLabel: '納穴',
+        primaryMeridian: owner.yin ? '心包經' : '三焦經',
+        primaryShu: pointMeta(NA_POINT[ownerStem]).pos,
         yuan: null,
+        yuanMeridian: null,
+        yuanShu: null,
       };
     }
 
@@ -184,7 +207,11 @@ const ZiWu = (() => {
       relayShort: relay.short,
       primary,
       primaryLabel: '主穴',
+      primaryMeridian: relay.short,
+      primaryShu: seq.pos,
       yuan,
+      yuanMeridian: yuan ? owner.short : null,
+      yuanShu: yuan ? '原' : null,
     };
   }
 
@@ -224,7 +251,10 @@ const ZiWu = (() => {
       zhi: calc.hourZhi,
       channel: rowData.channel,
       element: rowData.element,
-      cards: rowData.cards,
+      cards: rowData.cards.map(card => {
+        const meta = pointMeta(card.name);
+        return { ...card, meridian: meta.meridian, shu: meta.pos };
+      }),
     };
   }
 

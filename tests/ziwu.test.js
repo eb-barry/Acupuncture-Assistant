@@ -45,8 +45,8 @@ assert(ZiWu.START_ZHI.癸 === '亥', '癸日起井必須硬編碼為亥');
 {
   const d = new Date('2026-12-02T08:00:00');
   const n = ZiWu.najia(d);
-  eq([n.isOpen, n.ownerStem, n.fromYesterday, n.sequenceLabel, n.primary, n.yuan],
-    [true, '庚', false, '井金', '商陽', null], '案例一納甲');
+  eq([n.isOpen, n.ownerStem, n.fromYesterday, n.sequenceLabel, n.primary, n.primaryMeridian, n.primaryShu, n.yuan],
+    [true, '庚', false, '井金', '商陽', '大腸經', '井', null], '案例一納甲');
   const z = ZiWu.nazi(d);
   eq([z.channel, z.cards.map(c => c.name).join(','), z.cards.map(c => c.yi).join(',')],
     ['足陽明胃經', '足三里,解溪,厲兌', 'false,false,false'], '案例一納子');
@@ -55,10 +55,11 @@ assert(ZiWu.START_ZHI.癸 === '亥', '癸日起井必須硬編碼為亥');
 /* 案例二 壬戌：束骨 + 衝陽 */
 {
   const n = ZiWu.najia(new Date('2026-11-30T20:00:00'));
-  eq([n.isOpen, n.ownerStem, n.sequence, n.primary, n.yuan, n.relayShort],
-    [true, '戊', '輸', '束骨', '衝陽', '膀胱經'], '案例二納甲');
+  eq([n.isOpen, n.ownerStem, n.sequence, n.primary, n.primaryShu, n.primaryMeridian, n.yuan, n.yuanShu, n.yuanMeridian],
+    [true, '戊', '輸', '束骨', '輸', '膀胱經', '衝陽', '原', '胃經'], '案例二納甲');
   const z = ZiWu.nazi(new Date('2026-11-30T20:00:00'));
-  eq(z.cards.map(c => `${c.role}:${c.name}`), ['本:勞宮', '母:中衝', '子:大陵'], '案例二納子');
+  eq(z.cards.map(c => `${c.role}:${c.name}:${c.meridian}:${c.shu}`),
+    ['本:勞宮:心包經:滎', '母:中衝:心包經:井', '子:大陵:心包經:輸'], '案例二納子');
 }
 
 /* 案例三 辛亥日六時辰 */
@@ -69,12 +70,13 @@ assert(ZiWu.START_ZHI.癸 === '亥', '癸日起井必須硬編碼為亥');
     ['2026-12-03T14:00:00', '辛', false, '輸土', '太衝', '太淵'],
     ['2026-12-03T18:00:00', '辛', false, '經金', '靈道', null],
     ['2026-12-03T22:00:00', '辛', false, '合水', '陰陵泉', null],
-    ['2026-12-04T02:00:00', '辛', true,  '血歸包絡', '曲澤', null],
+    ['2026-12-04T02:00:00', '辛', true,  '血歸包絡', '曲澤', null, '心包經', '合'],
   ];
-  for (const [iso, owner, yday, label, primary, yuan] of expectChain) {
+  for (const [iso, owner, yday, label, primary, yuan, meridian, shu] of expectChain) {
     const n = ZiWu.najia(new Date(iso));
     eq([n.isOpen, n.ownerStem, n.fromYesterday, n.sequenceLabel, n.primary, n.yuan],
       [true, owner, yday, label, primary, yuan], `辛亥鏈 ${iso}`);
+    if (meridian) eq([n.primaryMeridian, n.primaryShu], [meridian, shu], `辛亥鏈屬性 ${iso}`);
   }
 }
 
@@ -88,10 +90,10 @@ assert(ZiWu.START_ZHI.癸 === '亥', '癸日起井必須硬編碼為亥');
 /* 納子：肝本穴大敦，井穴走異經；大腸本穴商陽，井穴走異經 */
 {
   const liver = ZiWu.nazi(new Date('2026-12-03T02:00:00'));
-  eq(liver.cards.map(c => [c.name, c.role, c.yi, c.via]), [
-    ['大敦', '本', false, ''],
-    ['陰谷', '母', true, '腎經'],
-    ['少府', '子', true, '心經'],
+  eq(liver.cards.map(c => [c.name, c.role, c.yi, c.via, c.meridian, c.shu]), [
+    ['大敦', '本', false, '', '肝經', '井'],
+    ['陰谷', '母', true, '腎經', '腎經', '合'],
+    ['少府', '子', true, '心經', '心經', '滎'],
   ], '丑時肝異經');
   const li = ZiWu.nazi(new Date('2026-12-03T06:00:00'));
   eq(li.cards.map(c => [c.name, c.role, c.yi, c.via]), [

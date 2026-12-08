@@ -40,6 +40,12 @@ const Lingui = (() => {
     '申脈','照海','外關','足臨泣','公孫','後溪','內關','列缺'
   ];
 
+  /* 八脈交會：每穴固定通一脈。公孫用資料庫與臨床慣用的「衝脈」。 */
+  const BAFA_VESSEL = {
+    申脈:'陽蹻脈', 後溪:'督脈', 照海:'陰蹻脈', 列缺:'任脈',
+    外關:'陽維脈', 足臨泣:'帶脈', 公孫:'衝脈', 內關:'陰維脈',
+  };
+
   /* ── 時辰名稱與時間範圍 ── */
   const SHICHEN = [
     { zhi:'子', label:'子時', range:'23:00–01:00', hourStart:23 },
@@ -173,7 +179,7 @@ const Lingui = (() => {
             <span class="yinyang-tag ${isYang?'yang':'yin'}">${isYang?'陽日':'陰日'}</span>
           </div>
           <div style="margin-top:6px;font-size:var(--fs-xs);color:var(--clr-muted)">
-            ${calc.total} ÷ ${mod} 餘 ${calc.remainder}　通 ${vessel}
+            ${calc.total} ÷ ${mod} 餘 ${calc.remainder}　通 ${(vessel || '').replace('沖脈', '衝脈')}
           </div>
         </div>
 
@@ -218,11 +224,13 @@ const Lingui = (() => {
         <!-- 主穴 / 配穴並排 -->
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-sm);"
              id="lingui-btns">
-          <button class="btn-point btn-point--main js-open-point" data-point="${main}" data-label="主穴" data-key="lingui:主:${main}">
-            <span class="point-label">主穴</span>${main}
+          <button class="btn-point btn-point--main btn-point--tagged js-open-point" data-point="${main}" data-label="主穴" data-key="lingui:主:${main}">
+            ${_pointHead('主穴', _vesselSide(main))}
+            <span class="point-name">${main}</span>
           </button>
-          <button class="btn-point btn-point--paired js-open-point" data-point="${paired}" data-label="配穴" data-key="lingui:配:${paired}">
-            <span class="point-label">配穴</span>${paired}
+          <button class="btn-point btn-point--paired btn-point--tagged js-open-point" data-point="${paired}" data-label="配穴" data-key="lingui:配:${paired}">
+            ${_pointHead('配穴', _vesselSide(paired))}
+            <span class="point-name">${paired}</span>
           </button>
         </div>
 
@@ -563,6 +571,19 @@ const Lingui = (() => {
     return `${who} · ${r.sequenceLabel} · ${r.relayShort}`;
   }
 
+  function _pointHead(label, side) {
+    return `<span class="point-head"><span class="point-label">${label}</span>${side || ''}</span>`;
+  }
+
+  function _vesselSide(point) {
+    const vessel = BAFA_VESSEL[point] || '';
+    return vessel ? `<span class="point-side"><span class="point-vessel">${vessel}</span></span>` : '';
+  }
+
+  function _channelSide(meridian, shu) {
+    return `<span class="point-side"><span class="point-meridian">${meridian || ''}</span><span class="point-shu">${shu || ''}</span></span>`;
+  }
+
   function _naziMarks(card) {
     const yi = card.yi ? '<span class="nazi-mark nazi-mark--yi">異</span>' : '';
     const role = (card.role === '母' || card.role === '子')
@@ -570,20 +591,26 @@ const Lingui = (() => {
     return yi + role;
   }
 
-  function _openBtn(name, label, key, variant, marks) {
+  function _openBtn(name, label, key, variant, marks, side) {
     const nazi = variant === 'nazi' ? ' btn-point--nazi' : '';
     const tone = variant === 'paired' ? 'btn-point--paired' : (variant === 'nazi' ? '' : 'btn-point--main');
-    return `<button type="button" class="btn-point ${tone}${nazi} js-open-point" data-point="${name}" data-label="${label}" data-key="${key}">
-      ${marks || ''}<span class="point-label">${label}</span>${name}
+    return `<button type="button" class="btn-point ${tone}${nazi} btn-point--tagged js-open-point" data-point="${name}" data-label="${label}" data-key="${key}">
+      ${marks || ''}${_pointHead(label, side || '')}<span class="point-name">${name}</span>
     </button>`;
   }
 
   function _najiaButtons(r, keyPrefix) {
     const buttons = [
-      _openBtn(r.primary, r.primaryLabel, `${keyPrefix}:${r.primaryLabel}:${r.primary}`, 'main'),
+      _openBtn(
+        r.primary, r.primaryLabel, `${keyPrefix}:${r.primaryLabel}:${r.primary}`, 'main', '',
+        _channelSide(r.primaryMeridian, r.primaryShu)
+      ),
     ];
     if (r.yuan) {
-      buttons.push(_openBtn(r.yuan, '原穴', `${keyPrefix}:原穴:${r.yuan}`, 'paired'));
+      buttons.push(_openBtn(
+        r.yuan, '原穴', `${keyPrefix}:原穴:${r.yuan}`, 'paired', '',
+        _channelSide(r.yuanMeridian, r.yuanShu)
+      ));
     }
     const cols = buttons.length === 1 ? '1fr' : '1fr 1fr';
     return `<div class="ziwu-points" style="grid-template-columns:${cols};">${buttons.join('')}</div>`;
@@ -612,7 +639,10 @@ const Lingui = (() => {
     }
 
     const naziCards = nazi.cards.map(card =>
-      _openBtn(card.name, card.label, `nazi:${card.role}:${card.name}`, 'nazi', _naziMarks(card))
+      _openBtn(
+        card.name, card.label, `nazi:${card.role}:${card.name}`, 'nazi',
+        _naziMarks(card), _channelSide(card.meridian, card.shu)
+      )
     ).join('');
 
     return `
