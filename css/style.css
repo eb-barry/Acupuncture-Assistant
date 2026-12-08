@@ -382,21 +382,26 @@ html.feature-top {
   padding: var(--sp-md) var(--sp-lg); text-align: center;
 }
 .ganzhi-banner .solar-date { font-size: var(--fs-sm); color: var(--clr-muted); margin-bottom: 4px; }
+.ganzhi-clock-row {
+  display: flex; align-items: center; justify-content: center;
+  gap: var(--sp-sm); margin-bottom: 4px;
+}
+.ganzhi-clock-row > button { flex-shrink: 0; }
+.ganzhi-banner .solar-date.solar-date--lg {
+  font-size: calc(var(--fs-sm) * 1.5);
+  line-height: 1.35;
+  min-width: 0;
+}
 .ganzhi-banner .lunar-date {
   font-family: var(--font-serif); font-size: var(--fs-lg); font-weight: 600;
-  color: var(--clr-ink); letter-spacing: 0.05em; margin-bottom: var(--sp-sm);
+  color: var(--clr-ink); letter-spacing: 0.05em; margin-bottom: 0;
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+  gap: 0.35em 0.75em;
 }
-.ganzhi-banner .gua-row {
-  display: flex; align-items: center; justify-content: center; gap: var(--sp-sm);
+.lunar-day {
+  display: inline-flex; align-items: center; gap: 0.4em;
 }
-.gua-tag {
-  font-family: var(--font-serif); font-size: var(--fs-xl); font-weight: 700;
-  color: var(--clr-teal-dark);
-  background: rgba(255,255,255,0.75);
-  border: 1.5px solid var(--clr-teal-light);
-  border-radius: var(--radius-sm); padding: 4px 14px;
-  letter-spacing: 0.05em;
-}
+.lunar-date .yinyang-tag { letter-spacing: 0; }
 .yinyang-tag {
   font-size: var(--fs-xs); font-weight: 500;
   padding: 3px 10px; border-radius: var(--radius-full);
