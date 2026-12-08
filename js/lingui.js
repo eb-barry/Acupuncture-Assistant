@@ -125,13 +125,11 @@ const Lingui = (() => {
     _lastRem = calc.remainder;
     _lastZhi = calc.hourZhi;
     const isYang     = calc.isYang;
-    const mod        = isYang ? 9 : 6;
     const isGenderDep = !!calc.genderDependent;
-    let main = calc.main, paired = calc.paired, vessel = calc.vessel;
+    let main = calc.main, paired = calc.paired;
     if (isGenderDep && _gender) {
       main   = calc[_gender].main;
       paired = calc[_gender].paired;
-      vessel = calc[_gender].vessel;
     }
     const openLabel = '靈龜八法開穴';
 
@@ -140,8 +138,7 @@ const Lingui = (() => {
 
         <!-- 日期橫幅 -->
         <div class="ganzhi-banner">
-          <div style="display:flex;align-items:center;justify-content:center;
-                      gap:var(--sp-sm);margin-bottom:4px;">
+          <div class="ganzhi-clock-row">
             <button id="btn-calendar"
                     style="background:var(--clr-teal);border:none;cursor:pointer;
                            color:#fff;padding:7px 10px;border-radius:var(--radius-sm);
@@ -156,7 +153,7 @@ const Lingui = (() => {
                 <line x1="3" y1="10" x2="21" y2="10"/>
               </svg>查詢
             </button>
-            <div id="lingui-clock" class="solar-date" style="margin-bottom:0;">
+            <div id="lingui-clock" class="solar-date solar-date--lg" style="margin-bottom:0;">
               ${isCustom ? _fmtDisplay(targetDate) : calc.solarStr + '　' + _timeStr(targetDate)}
             </div>
             ${isCustom ? `
@@ -173,13 +170,12 @@ const Lingui = (() => {
               </svg>當前時間
             </button>` : ''}
           </div>
-          <div class="lunar-date">${calc.lunarStr}</div>
-          <div class="gua-row">
-            <span class="gua-tag">${calc.gua}卦</span>
-            <span class="yinyang-tag ${isYang?'yang':'yin'}">${isYang?'陽日':'陰日'}</span>
-          </div>
-          <div style="margin-top:6px;font-size:var(--fs-xs);color:var(--clr-muted)">
-            ${calc.total} ÷ ${mod} 餘 ${calc.remainder}　通 ${(vessel || '').replace('沖脈', '衝脈')}
+          <div class="lunar-date">
+            <span class="lunar-day">
+              <span class="yinyang-tag ${isYang?'yang':'yin'}">${isYang?'陽日':'陰日'}</span>
+              <span>日柱 ${calc.dayGan}${calc.dayZhi}</span>
+            </span>
+            <span>時柱 ${calc.hourGan}${calc.hourZhi}</span>
           </div>
         </div>
 
