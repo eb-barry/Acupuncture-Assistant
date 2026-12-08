@@ -559,14 +559,6 @@ const Lingui = (() => {
     }
   }
 
-  /* ── 子午流注：納甲、納子 ── */
-  function _najiaNote(r) {
-    const who = `${r.fromYesterday ? '承接' : ''}${r.ownerStem}日${r.dutyShort}`;
-    if (r.sequence === '納') return `${who} · ${r.sequenceLabel}`;
-    if (r.relayShort === r.dutyShort) return `${who} · ${r.sequenceLabel}`;
-    return `${who} · ${r.sequenceLabel} · ${r.relayShort}`;
-  }
-
   function _pointHead(label, side) {
     return `<span class="point-head"><span class="point-label">${label}</span>${side || ''}</span>`;
   }
@@ -630,7 +622,7 @@ const Lingui = (() => {
 
     let najiaBody;
     if (najia.isOpen) {
-      najiaBody = `<p class="ziwu-note">${_najiaNote(najia)}</p>${_najiaButtons(najia, 'najia')}`;
+      najiaBody = _najiaButtons(najia, 'najia');
     } else if (najia.he) {
       najiaBody = _najiaButtons(najia.he, 'najia-he', najia.heStem);
     } else {
@@ -652,7 +644,6 @@ const Lingui = (() => {
       ${najiaBody}
       <div class="divider"></div>
       <p class="section-title lingui-open-title">子午流注開穴-納子法</p>
-      <p class="ziwu-note">${nazi.zhi}時 · ${nazi.channel}</p>
       <div class="ziwu-points ziwu-points--nazi">${naziCards}</div>
     `;
   }
