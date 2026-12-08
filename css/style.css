@@ -327,6 +327,15 @@ html.feature-top {
   white-space: nowrap;
   color: inherit;
 }
+.point-day {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(200, 168, 107, 0.35);
+  color: #7a5a22;
+  white-space: nowrap;
+  font-weight: 700;
+}
 .btn-point--main.active .point-vessel,
 .btn-point--main.active .point-shu,
 .btn-point--main:active .point-vessel,
@@ -334,7 +343,11 @@ html.feature-top {
 .btn-point--paired.active .point-vessel,
 .btn-point--paired.active .point-shu,
 .btn-point--paired:active .point-vessel,
-.btn-point--paired:active .point-shu {
+.btn-point--paired:active .point-shu,
+.btn-point--main.active .point-day,
+.btn-point--main:active .point-day,
+.btn-point--paired.active .point-day,
+.btn-point--paired:active .point-day {
   background: rgba(255,255,255,0.22);
   color: #fff;
 }
