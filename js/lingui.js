@@ -584,6 +584,10 @@ const Lingui = (() => {
     return `<span class="point-side"><span class="point-meridian">${meridian || ''}</span><span class="point-shu">${shu || ''}</span></span>`;
   }
 
+  function _mutualSide(dayStem, meridian, shu) {
+    return `<span class="point-side"><span class="point-day">${dayStem}日</span><span class="point-meridian">${meridian || ''}</span><span class="point-shu">${shu || ''}</span></span>`;
+  }
+
   function _naziMarks(card) {
     const yi = card.yi ? '<span class="nazi-mark nazi-mark--yi">異</span>' : '';
     const role = (card.role === '母' || card.role === '子')
@@ -599,17 +603,22 @@ const Lingui = (() => {
     </button>`;
   }
 
-  function _najiaButtons(r, keyPrefix) {
+  function _najiaButtons(r, keyPrefix, mutualStem) {
+    const side = (meridian, shu) => mutualStem
+      ? _mutualSide(mutualStem, meridian, shu)
+      : _channelSide(meridian, shu);
+    const primaryLabel = mutualStem ? '互用穴' : r.primaryLabel;
     const buttons = [
       _openBtn(
-        r.primary, r.primaryLabel, `${keyPrefix}:${r.primaryLabel}:${r.primary}`, 'main', '',
-        _channelSide(r.primaryMeridian, r.primaryShu)
+        r.primary, primaryLabel, `${keyPrefix}:${primaryLabel}:${r.primary}`, 'main', '',
+        side(r.primaryMeridian, r.primaryShu)
       ),
     ];
     if (r.yuan) {
+      const yuanLabel = mutualStem ? '互用穴' : '原穴';
       buttons.push(_openBtn(
-        r.yuan, '原穴', `${keyPrefix}:原穴:${r.yuan}`, 'paired', '',
-        _channelSide(r.yuanMeridian, r.yuanShu)
+        r.yuan, yuanLabel, `${keyPrefix}:${yuanLabel}:${r.yuan}`, 'paired', '',
+        side(r.yuanMeridian, r.yuanShu)
       ));
     }
     const cols = buttons.length === 1 ? '1fr' : '1fr 1fr';
@@ -630,9 +639,7 @@ const Lingui = (() => {
     if (najia.isOpen) {
       najiaBody = `<p class="ziwu-note">${_najiaNote(najia)}</p>${_najiaButtons(najia, 'najia')}`;
     } else if (najia.he) {
-      najiaBody = `<p class="ziwu-note ziwu-note--closed">閉穴</p>
-        <p class="ziwu-note">合日互用 · ${_najiaNote(najia.he)}</p>
-        ${_najiaButtons(najia.he, 'najia-he')}`;
+      najiaBody = _najiaButtons(najia.he, 'najia-he', najia.heStem);
     } else {
       najiaBody = `<p class="ziwu-note ziwu-note--closed">閉穴</p>
         <p class="ziwu-note">合日${najia.heStem}日此時亦閉</p>`;
