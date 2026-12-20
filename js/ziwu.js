@@ -106,8 +106,8 @@ const ZiWu = (() => {
       channel, element,
       cards: [
         { name: ben, role: '本', label: '本穴', yi: false, via: '' },
-        { name: mother, role: '母', label: '母穴', yi: motherYi, via: motherVia },
-        { name: son, role: '子', label: '子穴', yi: sonYi, via: sonVia },
+        { name: mother, role: '母', label: '虛則補其母', yi: motherYi, via: motherVia },
+        { name: son, role: '子', label: '實則瀉其子', yi: sonYi, via: sonVia },
       ],
     };
   }

@@ -286,6 +286,10 @@ html.feature-top {
   margin-bottom: 0;
   flex: 0 0 auto;
 }
+.nazi-role {
+  color: #d32f2f;
+  font-weight: 700;
+}
 .point-name {
   display: block;
   font-family: var(--font-serif);
