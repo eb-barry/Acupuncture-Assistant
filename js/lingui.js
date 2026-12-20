@@ -563,6 +563,12 @@ const Lingui = (() => {
     return `<span class="point-head"><span class="point-label">${label}</span>${side || ''}</span>`;
   }
 
+  function _naziLabelHtml(card) {
+    if (card.role === '母') return '虛則補其<span class="nazi-role">母</span>';
+    if (card.role === '子') return '實則瀉其<span class="nazi-role">子</span>';
+    return card.label;
+  }
+
   function _vesselSide(point) {
     const vessel = BAFA_VESSEL[point] || '';
     return vessel ? `<span class="point-side"><span class="point-vessel">${vessel}</span></span>` : '';
@@ -580,11 +586,11 @@ const Lingui = (() => {
     return card.yi ? '<span class="nazi-mark nazi-mark--yi">異</span>' : '';
   }
 
-  function _openBtn(name, label, key, variant, marks, side) {
+  function _openBtn(name, label, key, variant, marks, side, labelHtml) {
     const tone = variant === 'paired' ? 'btn-point--paired' : 'btn-point--main';
     const yi = marks ? ' btn-point--yi' : '';
     return `<button type="button" class="btn-point ${tone}${yi} btn-point--tagged js-open-point" data-point="${name}" data-label="${label}" data-key="${key}">
-      ${marks || ''}${_pointHead(label, side || '')}<span class="point-name">${name}</span>
+      ${marks || ''}${_pointHead(labelHtml || label, side || '')}<span class="point-name">${name}</span>
     </button>`;
   }
 
@@ -634,7 +640,8 @@ const Lingui = (() => {
       _openBtn(
         card.name, card.label, `nazi:${card.role}:${card.name}`,
         card.role === '本' ? 'main' : 'paired',
-        _naziMarks(card), _channelSide(card.meridian, card.shu)
+        _naziMarks(card), _channelSide(card.meridian, card.shu),
+        _naziLabelHtml(card)
       )
     ).join('');
 
