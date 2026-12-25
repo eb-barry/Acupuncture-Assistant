@@ -1188,6 +1188,25 @@ html.feature-top {
   letter-spacing: 0.06em;
 }
 
+.m3d-joyce-notice {
+  position: fixed; inset: 0; z-index: 10050;
+  display: flex; align-items: center; justify-content: center;
+  background: transparent;
+}
+.m3d-joyce-notice[hidden] { display: none; }
+.m3d-joyce-capsule {
+  margin: 0;
+  background: #0abfbc;
+  color: #fff;
+  font-weight: 700;
+  font-size: var(--fs-md);
+  font-family: var(--font-sans);
+  padding: 10px 22px;
+  border-radius: var(--radius-full);
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+
 .m3d-modal {
   position: absolute; inset: 0;
   background: rgba(20,40,46,0.45); z-index: 30;
