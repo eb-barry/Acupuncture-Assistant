@@ -1054,12 +1054,38 @@ const Meridian3D = (() => {
   }
 
   function setNarrator(name) {
+    if (name === 'Joyce') {
+      showJoyceNotice();
+      return;
+    }
     const next = clampNarrator(name);
     opts.narrator = next;
     const sel = $('m3d-narrator');
     if (sel) sel.value = next;
     narratorMissNotified = false;
     if (typeof Settings !== 'undefined') Settings.set('narrator', next);
+  }
+
+  let joyceNoticeOpen = false;
+
+  function showJoyceNotice() {
+    joyceNoticeOpen = true;
+    const sel = $('m3d-narrator');
+    if (sel) sel.value = 'Joyce';
+    const el = $('m3d-joyce-notice');
+    if (el) el.hidden = false;
+  }
+
+  function hideJoyceNotice() {
+    joyceNoticeOpen = false;
+    const el = $('m3d-joyce-notice');
+    if (el) el.hidden = true;
+  }
+
+  function dismissJoyceNotice() {
+    if (!joyceNoticeOpen) return;
+    hideJoyceNotice();
+    setNarrator(narratorForGender(opts.gender));
   }
 
   function usingNarrator() {
@@ -5259,9 +5285,27 @@ const Meridian3D = (() => {
 
     const narrator = $('m3d-narrator');
     const savedNarrator = typeof Settings !== 'undefined' ? Settings.get('narrator') : '';
-    setNarrator(NARRATORS.includes(savedNarrator) ? savedNarrator : narratorForGender(opts.gender));
+    if (savedNarrator === 'Joyce') {
+      opts.narrator = narratorForGender(opts.gender);
+      if (narrator) narrator.value = 'Joyce';
+    } else {
+      setNarrator(NARRATORS.includes(savedNarrator) ? savedNarrator : narratorForGender(opts.gender));
+    }
     if (narrator) {
       narrator.onchange = () => setNarrator(narrator.value);
+    }
+    const joyceNotice = $('m3d-joyce-notice');
+    if (joyceNotice) {
+      const swallow = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      };
+      joyceNotice.addEventListener('pointerdown', swallow);
+      joyceNotice.addEventListener('pointerup', swallow);
+      joyceNotice.addEventListener('click', (e) => {
+        swallow(e);
+        dismissJoyceNotice();
+      });
     }
 
     const pause = $('m3d-pause');
@@ -5344,6 +5388,11 @@ const Meridian3D = (() => {
     }
     setModal(true);
     $('m3d-hint').hidden = !!loadedGender;
+    const savedNarrator = typeof Settings !== 'undefined' ? Settings.get('narrator') : '';
+    if (savedNarrator === 'Joyce') {
+      opts.narrator = narratorForGender(opts.gender);
+      showJoyceNotice();
+    }
   }
 
   function leave() {
@@ -5352,6 +5401,7 @@ const Meridian3D = (() => {
     playGeneration += 1;
     stopAuto();
     closeOverlay();
+    hideJoyceNotice();
     setModal(false);
     teardownRenderer();
     clearCallouts();
