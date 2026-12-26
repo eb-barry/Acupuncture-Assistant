@@ -9,6 +9,7 @@ const Consent = (() => {
   let _scrollHandler = null;
 
   const CONSENT_INTRO = '使用「針灸助理」前，請詳閱以下重要事項。捲動至文末後，方可勾選同意並繼續使用。';
+  const CONSENT_INTRO_UPDATED = '條款已更新，請重新詳閱，內容包含隱私與使用統計說明。同意條款後仍可自行決定是否開啟統計。捲動至文末後，方可勾選同意並繼續使用。';
 
   function _mountTerms(container, opts) {
     const tpl = document.getElementById('legal-terms-template');
@@ -17,7 +18,7 @@ const Consent = (() => {
     if (opts && opts.intro) {
       const intro = document.createElement('p');
       intro.className = 'legal-terms-intro';
-      intro.textContent = CONSENT_INTRO;
+      intro.textContent = opts.updated ? CONSENT_INTRO_UPDATED : CONSENT_INTRO;
       container.appendChild(intro);
     }
     container.appendChild(tpl.content.cloneNode(true));
@@ -86,7 +87,7 @@ const Consent = (() => {
 
     if (!overlay || !scrollEl || !footerEl) return;
 
-    _mountTerms(scrollEl, { intro: true });
+    _mountTerms(scrollEl, { intro: true, updated: !!Settings.getTermsAcceptedAt() });
 
     footerEl.classList.remove('visible');
     checkbox.checked = false;
@@ -108,6 +109,7 @@ const Consent = (() => {
       overlay.hidden = true;
       document.body.classList.remove('consent-locked');
       updateSettingsDisplay();
+      if (window.Analytics && typeof Analytics.init === 'function') Analytics.init();
     };
 
     btnDismiss.onclick = () => {

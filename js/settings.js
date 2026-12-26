@@ -1,6 +1,6 @@
 /**
  * settings.js
- * 管理使用者偏好：全域字型大小、說明文字大小、TTS 聲音性別
+ * 管理使用者偏好：全域字型大小、說明文字大小、TTS 聲音性別、條款版本與統計開關
  * 所有設定持久化到 localStorage
  */
 
@@ -20,6 +20,8 @@ const Settings = (() => {
     autoPauseSec: 0,
     narrator: 'Barry',
     termsAcceptedAt: null,
+    termsVersion: 0,
+    analyticsEnabled: false,
   };
 
   function load() {
@@ -71,8 +73,11 @@ const Settings = (() => {
 
   function get(key) { return load()[key]; }
 
+  const CURRENT_TERMS_VERSION = 2;
+
   function hasTermsConsent() {
-    return !!load().termsAcceptedAt;
+    const prefs = load();
+    return !!prefs.termsAcceptedAt && Number(prefs.termsVersion) === CURRENT_TERMS_VERSION;
   }
 
   function getTermsAcceptedAt() {
@@ -80,7 +85,19 @@ const Settings = (() => {
   }
 
   function setTermsConsent(isoString) {
-    return set('termsAcceptedAt', isoString);
+    const prefs = load();
+    prefs.termsAcceptedAt = isoString;
+    prefs.termsVersion = CURRENT_TERMS_VERSION;
+    save(prefs);
+    return prefs;
+  }
+
+  function isAnalyticsEnabled() {
+    return load().analyticsEnabled === true;
+  }
+
+  function setAnalyticsEnabled(enabled) {
+    return set('analyticsEnabled', !!enabled);
   }
 
   function formatTermsAcceptedAt(iso) {
@@ -136,7 +153,8 @@ const Settings = (() => {
   return {
     apply, set, get, load,
     hasTermsConsent, getTermsAcceptedAt, setTermsConsent, formatTermsAcceptedAt,
+    isAnalyticsEnabled, setAnalyticsEnabled,
     pickTTSVoice,
-    FONT_SIZES, DESC_SIZES,
+    FONT_SIZES, DESC_SIZES, CURRENT_TERMS_VERSION,
   };
 })();
