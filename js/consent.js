@@ -109,7 +109,7 @@ const Consent = (() => {
       overlay.hidden = true;
       document.body.classList.remove('consent-locked');
       updateSettingsDisplay();
-      if (window.Analytics && typeof Analytics.init === 'function') Analytics.init();
+      if (typeof Analytics !== 'undefined' && typeof Analytics.init === 'function') Analytics.init();
     };
 
     btnDismiss.onclick = () => {

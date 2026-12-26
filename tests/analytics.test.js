@@ -74,6 +74,9 @@ function loadSettings(storage) {
   assert(analytics.includes('allow_google_signals'), '關閉 Google Signals');
   assert(analytics.includes('allow_ad_personalization_signals'), '關閉廣告個人化訊號');
   assert(!/pointName|loadPointData|meridian-content/.test(analytics), 'analytics.js 不讀取查詢內容');
+  const consent = fs.readFileSync(path.join(root, 'js/consent.js'), 'utf8');
+  assert(consent.includes("typeof Analytics !== 'undefined'"), '同意條款後會立刻啟動統計');
+  assert(!consent.includes('window.Analytics'), '不以 window.Analytics 判斷統計模組');
 }
 
 {
