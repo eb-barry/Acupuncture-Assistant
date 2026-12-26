@@ -16,7 +16,7 @@
   <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#eef4f7" />
-  <meta name="acupuncture-shell" content="v125" />
+  <meta name="acupuncture-shell" content="v126" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -359,28 +359,12 @@
           </div>
 
           <div>
-            <p class="section-title">隱私</p>
-            <div class="settings-section">
-              <div class="settings-row">
-                <div class="settings-row-label">
-                  允許使用統計資料，協助改善本應用程式。
-                  <small>預設關閉。開啟後僅記錄功能使用次數與啟動方式，不會記錄穴位、病症查詢或個人資料。可隨時關閉。</small>
-                </div>
-                <div class="voice-picker" id="analytics-picker">
-                  <button type="button" data-analytics="off">關閉</button>
-                  <button type="button" data-analytics="on">開啟</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div>
             <p class="section-title">關於</p>
             <div class="settings-section">
               <div class="settings-row">
                 <div class="settings-row-label">
                   針灸助理
-                  <small>版本 2.2</small>
+                  <small>版本 2.3</small>
                 </div>
               </div>
               <button type="button" class="about-terms-link" id="about-open-terms">
@@ -457,15 +441,14 @@
   <div class="legal-terms-doc">
     <section class="disclaimer-block" data-terms="analytics">
       <p class="disclaimer-heading">隱私與使用統計</p>
-      <p class="disclaimer-sub">統計預設關閉，不開啟也可使用全部功能</p>
+      <p class="disclaimer-sub">同意條款並繼續使用後，將收集使用統計</p>
       <ul class="disclaimer-list">
-        <li><span class="disclaimer-term">說明目的</span>本條款告知您：本應用程式可選擇使用 Google Analytics 4（GA4）了解功能使用情形，協助改善針灸助理。</li>
-        <li><span class="disclaimer-term">預設關閉</span>同意本條款並不會自動開啟統計。您可在「設定 → 使用設定 → 隱私」自行開啟或關閉。</li>
-        <li><span class="disclaimer-term">可能收集的項目</span>若您開啟統計，可能收集啟動方式（瀏覽器或主畫面）、開啟的功能代碼、工作階段與互動情形，以及 GA4 為提供統計服務所需的裝置與連線資訊（例如經處理的 IP 位址與 Cookie 識別碼）。</li>
+        <li><span class="disclaimer-term">說明目的</span>本應用程式使用 Google Analytics 4（GA4）了解功能使用情形，協助改善針灸助理。</li>
+        <li><span class="disclaimer-term">同意後收集</span>您同意本條款並繼續使用後，即開始收集使用統計。若不同意本條款，將無法使用本應用程式，也不會開始收集。</li>
+        <li><span class="disclaimer-term">可能收集的項目</span>可能收集啟動方式（瀏覽器或主畫面）、開啟的功能代碼、工作階段與互動情形，以及 GA4 為提供統計服務所需的裝置與連線資訊（例如經處理的 IP 位址與 Cookie 識別碼）。</li>
         <li><span class="disclaimer-term">不會收集的項目</span>不會記錄穴位查詢內容、病症搜尋內容、姓名、Email、語音內容，或其他可識別個人的資料，也不會記錄個別醫療查詢。</li>
-        <li><span class="disclaimer-term">處理方</span>統計資料由 Google 依其服務提供統計處理。開發者僅將其用於了解已開啟統計之使用情形。</li>
+        <li><span class="disclaimer-term">處理方</span>統計資料由 Google 依其服務提供統計處理。開發者僅將其用於了解使用情形。</li>
         <li><span class="disclaimer-term">不用於廣告</span>本應用程式不顯示廣告，也不將統計資料用於廣告投放、再行銷或廣告個人化。</li>
-        <li><span class="disclaimer-term">關閉方式</span>您可隨時在設定中關閉統計。關閉後不再發送新的分析事件，並清除本應用程式網域下的 GA4 Cookie。</li>
       </ul>
     </section>
 
@@ -734,10 +717,6 @@
     document.querySelectorAll('#voice-picker button').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.voice === prefs.voiceGender);
     });
-    document.querySelectorAll('#analytics-picker button').forEach(btn => {
-      const on = btn.dataset.analytics === 'on';
-      btn.classList.toggle('active', on === !!prefs.analyticsEnabled);
-    });
 
     if (document.body.dataset.settingsBound === '1') return;
     document.body.dataset.settingsBound = '1';
@@ -773,16 +752,6 @@
         document.querySelectorAll('#voice-picker button').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         UI.toast('聲音設定已更新');
-      });
-    });
-
-    document.querySelectorAll('#analytics-picker button').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const enabled = btn.dataset.analytics === 'on';
-        Analytics.setEnabled(enabled);
-        document.querySelectorAll('#analytics-picker button').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        UI.toast(enabled ? '已開啟使用統計' : '已關閉使用統計');
       });
     });
 
