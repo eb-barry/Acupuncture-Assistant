@@ -606,7 +606,6 @@ html.feature-top {
   cursor: pointer; transition: all var(--dur-fast);
 }
 .voice-picker button.active { background: var(--clr-teal); border-color: var(--clr-teal); color: #fff; }
-#analytics-picker { flex-shrink: 0; }
 
 /* ── Toast ── */
 .toast {

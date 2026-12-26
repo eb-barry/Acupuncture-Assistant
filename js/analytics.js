@@ -1,6 +1,6 @@
 /**
  * analytics.js
- * 可選的 GA4 使用統計。預設關閉；須先同意現行條款，再由設定開啟。
+ * GA4 使用統計。須先同意現行條款；同意後即開始收集。
  * 不記錄穴位、病症查詢或其他可識別個人的內容。
  */
 
@@ -32,7 +32,6 @@ const Analytics = (() => {
 
   function _canSend() {
     if (!Settings.hasTermsConsent()) return false;
-    if (!Settings.isAnalyticsEnabled()) return false;
     if (_isLocalHost() && !_allowDebugSend()) return false;
     return true;
   }
@@ -199,17 +198,6 @@ const Analytics = (() => {
     } catch {}
   }
 
-  function setEnabled(enabled) {
-    Settings.setAnalyticsEnabled(!!enabled);
-    if (enabled) {
-      _appOpenSent = false;
-      _engagementSent = false;
-      start();
-    } else {
-      stop();
-    }
-  }
-
   function featureOpen(featureId) {
     if (FEATURE_IDS.indexOf(featureId) === -1) return;
     _send('feature_open', { feature_id: featureId });
@@ -219,7 +207,6 @@ const Analytics = (() => {
     init,
     start,
     stop,
-    setEnabled,
     featureOpen,
     MEASUREMENT_ID,
   };

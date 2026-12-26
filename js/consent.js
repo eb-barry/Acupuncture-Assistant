@@ -9,7 +9,7 @@ const Consent = (() => {
   let _scrollHandler = null;
 
   const CONSENT_INTRO = '使用「針灸助理」前，請詳閱以下重要事項。捲動至文末後，方可勾選同意並繼續使用。';
-  const CONSENT_INTRO_UPDATED = '條款已更新，請重新詳閱，內容包含隱私與使用統計說明。同意條款後仍可自行決定是否開啟統計。捲動至文末後，方可勾選同意並繼續使用。';
+  const CONSENT_INTRO_UPDATED = '條款已更新，請重新詳閱，內容包含隱私與使用統計說明。同意條款並繼續使用後，將開始收集使用統計。捲動至文末後，方可勾選同意並繼續使用。';
 
   function _mountTerms(container, opts) {
     const tpl = document.getElementById('legal-terms-template');
@@ -109,7 +109,7 @@ const Consent = (() => {
       overlay.hidden = true;
       document.body.classList.remove('consent-locked');
       updateSettingsDisplay();
-      if (window.Analytics && typeof Analytics.init === 'function') Analytics.init();
+      if (typeof Analytics !== 'undefined' && typeof Analytics.init === 'function') Analytics.init();
     };
 
     btnDismiss.onclick = () => {
